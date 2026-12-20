@@ -1,9 +1,11 @@
 "use client";
 
 import { useState } from "react";
+import type { MouseEvent } from "react";
+import { Pokemon } from "../types";
 
 
-const typesFr = {
+const typesFr: Record<string, string> = {
   normal: "Normal", fire: "Feu", water: "Eau", electric: "Électrik",
   grass: "Plante", ice: "Glace", fighting: "Combat", poison: "Poison",
   ground: "Sol", flying: "Vol", psychic: "Psy", bug: "Insecte",
@@ -11,7 +13,8 @@ const typesFr = {
   steel: "Acier", fairy: "Fée",
 };
 
-const couleurs = {
+
+const couleurs: Record<string, string> = {
   normal: "#9a9a8a", fire: "#e8622c", water: "#3b82d6", electric: "#e6b800",
   grass: "#4aa34b", ice: "#5fc0c8", fighting: "#b5382f", poison: "#9546a6",
   ground: "#b8914a", flying: "#7d8fd8", psychic: "#e0508a", bug: "#8aa31f",
@@ -19,43 +22,37 @@ const couleurs = {
   steel: "#7f93a3", fairy: "#e08ac2",
 };
 
-const nomsStats = {
-  hp: "PV",
-  attack: "Attaque",
-  defense: "Défense",
-  speed: "Vitesse",
+type Infos = {
+  types: string[];
+  taille: number;
+  poids: number;
 };
 
-export default function PokemonCard({ pokemon }) {
+type PokemonCardProps = {
+  pokemon: Pokemon;
+};
+
+export default function PokemonCard({ pokemon }: PokemonCardProps) {
   const [ouvert, setOuvert] = useState(false);
-  const [infos, setInfos] = useState(null);
+  const [infos, setInfos] = useState<Infos | null>(null);
   const [erreur, setErreur] = useState(false);
 
   const image = `https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/${pokemon.id}.png`;
 
-  
+
   const nom = pokemon.name.charAt(0).toUpperCase() + pokemon.name.slice(1);
 
-  // quand on clique sur la carte
   function ouvrir() {
     setOuvert(true);
 
-    // on charge les infos seulement la première fois
     if (infos === null) {
       fetch(`https://pokeapi.co/api/v2/pokemon/${pokemon.id}`)
         .then((reponse) => reponse.json())
         .then((data) => {
-          const stats = data.stats
-            .filter((s) => nomsStats[s.stat.name])
-            .map((s) => {
-              return { nom: nomsStats[s.stat.name], valeur: s.base_stat };
-            });
-
           setInfos({
-            types: data.types.map((t) => t.type.name),
+            types: data.types.map((t: { type: { name: string } }) => t.type.name),
             taille: data.height / 10,
             poids: data.weight / 10,
-            stats: stats,
           });
         })
         .catch(() => {
@@ -67,8 +64,6 @@ export default function PokemonCard({ pokemon }) {
   function fermer() {
     setOuvert(false);
   }
-
- 
   const couleur = infos ? couleurs[infos.types[0]] : "#d62f3a";
 
   return (
@@ -82,7 +77,10 @@ export default function PokemonCard({ pokemon }) {
       {ouvert && (
         <div className="fond" onClick={fermer}>
           {}
-          <div className="grande-carte" onClick={(e) => e.stopPropagation()}>
+          <div
+            className="grande-carte"
+            onClick={(e: MouseEvent) => e.stopPropagation()}
+          >
             <div className="haut" style={{ backgroundColor: couleur }}>
               <button className="fermer" onClick={fermer}>
                 ✕
@@ -94,7 +92,8 @@ export default function PokemonCard({ pokemon }) {
               <p className="numero">N° {pokemon.id}</p>
               <h2>{nom}</h2>
 
-              
+              {erreur && <p>Impossible de charger les infos.</p>}
+              {!infos && !erreur && <p>Chargement...</p>}
 
               {infos && (
                 <div>
@@ -120,21 +119,6 @@ export default function PokemonCard({ pokemon }) {
                       <strong>{infos.poids} kg</strong>
                     </div>
                   </div>
-
-                  {infos.stats.map((s) => (
-                    <div key={s.nom} className="stat">
-                      <span className="stat-nom">{s.nom}</span>
-                      <div className="barre">
-                        <div
-                          style={{
-                            width: Math.min(s.valeur, 150) / 150 * 100 + "%",
-                            backgroundColor: couleur,
-                          }}
-                        ></div>
-                      </div>
-                      <span className="stat-valeur">{s.valeur}</span>
-                    </div>
-                  ))}
                 </div>
               )}
             </div>

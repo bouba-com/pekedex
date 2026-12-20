@@ -4,9 +4,10 @@ import { useState, useEffect } from "react";
 import Header from "../components/Header";
 import SearchBar from "../components/SearchBar";
 import PokemonCard from "../components/PokemonCard";
+import { Pokemon } from "../types";
 
 export default function Home() {
-  const [pokemons, setPokemons] = useState([]);
+  const [pokemons, setPokemons] = useState<Pokemon[]>([]);
   const [recherche, setRecherche] = useState("");
   const [erreur, setErreur] = useState(false);
 
@@ -15,9 +16,11 @@ export default function Home() {
     fetch("https://pokeapi.co/api/v2/pokemon?limit=100")
       .then((reponse) => reponse.json())
       .then((data) => {
-        const liste = data.results.map((p, index) => {
-          return { id: index + 1, name: p.name };
-        });
+        const liste: Pokemon[] = data.results.map(
+          (p: { name: string }, index: number) => {
+            return { id: index + 1, name: p.name };
+          }
+        );
         setPokemons(liste);
       })
       .catch(() => {

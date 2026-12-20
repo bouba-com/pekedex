@@ -1,4 +1,9 @@
-export default function SearchBar({ recherche, setRecherche }) {
+type SearchBarProps = {
+  recherche: string;
+  setRecherche: (valeur: string) => void;
+};
+
+export default function SearchBar({ recherche, setRecherche }: SearchBarProps) {
   return (
     <div className="recherche">
       <input
